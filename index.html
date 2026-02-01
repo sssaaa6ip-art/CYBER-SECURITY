@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Security Awareness | وعي سيبراني</title>
+    <!-- استيراد خطوط عربية احترافية وأيقونات -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- المتغيرات والأساسيات --- */
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(20, 20, 30, 0.7);
+            --primary: #00ff41; /* أخضر هاكر */
+            --secondary: #008f11;
+            --accent: #00b8ff; /* أزرق سيبراني */
+            --danger: #ff3333;
+            --warning: #ffae00;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- خلفية الماتريكس --- */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        /* --- الهيدر والنافيجيشن --- */
+        header {
+            text-align: center;
+            padding: 80px 20px 40px;
+            background: radial-gradient(circle at center, rgba(0, 255, 65, 0.1), transparent 70%);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Fira Code', monospace;
+            font-size: 3rem;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            animation: blink 2s infinite;
+        }
+
+        /* --- الأقسام العامة --- */
+        section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            border-right: 5px solid var(--accent);
+            padding-right: 15px;
+            margin-bottom: 40px;
+            display: inline-block;
+            color: white;
+        }
+
+        /* --- الشبكة والبطاقات --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: var(--glass-border);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        /* --- قسم أنواع الهجمات (Cards محدثة) --- */
+        .attack-icon {
+            color: var(--danger);
+        }
+
+        /* --- قسم النصائح (Checklist) --- */
+        .tips-list {
+            list-style: none;
+        }
+        
+        .tips-list li {
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .tips-list li:hover {
+            background: rgba(0, 255, 65, 0.1);
+        }
+
+        .tips-list li i {
+            color: var(--primary);
+            margin-left: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* --- محاكاة التحقق (Terminal Style) --- */
+        .terminal-window {
+            background: #0c0c0c;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            font-family: 'Fira Code', monospace;
+            overflow: hidden;
+            border: 1px solid #333;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .terminal-header {
+            background: #1f1f1f;
+            padding: 10px 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .red { background: #ff5f56; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #27c93f; }
+
+        .terminal-body {
+            padding: 20px;
+            color: var(--primary);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .terminal-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #333;
+            color: white;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1rem;
+            padding: 10px 0;
+            transition: 0.3s;
+        }
+
+        .terminal-input:focus {
+            border-bottom-color: var(--primary);
+        }
+
+        .btn-check {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            font-family: 'Fira Code', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .btn-check:hover {
+            background: white;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* شريط قوة كلمة المرور */
+        .strength-meter {
+            height: 5px;
+            background: #333;
+            margin-top: 15px;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        .feedback-text {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            min-height: 1.5em;
+        }
+
+        /* --- الفوتر --- */
+        footer {
+            background: #000;
+            border-top: 1px solid #333;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 50px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .credit {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .credit span {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* تنسيق الروابط الاجتماعية */
+        .social-links {
+            margin-bottom: 20px;
+        }
+
+        .social-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 1.8rem;
+            margin: 0 15px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        /* ألوان المنصات وتأثيرات الـ Hover */
+        .social-link.telegram:hover {
+            color: #0088cc; /* لون تيليجرام */
+            transform: scale(1.2);
+            text-shadow: 0 0 15px rgba(0, 136, 204, 0.6);
+        }
+
+        .social-link.instagram:hover {
+            color: #e1306c; /* لون انستقرام */
+            transform: scale(1.2);
+            text-shadow: 0 0 15px rgba(225, 48, 108, 0.6);
+        }
+
+        /* --- Animations --- */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* استجابة الشاشة */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .grid-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- خلفية الماتريكس -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <header>
+        <h1>&lt;CYBER SECURITY /&gt;</h1>
+        <p class="subtitle">بوابتك نحو الأمن الرقمي</p>
+    </header>
+
+    <!-- قسم التعريف -->
+    <section id="about">
+        <div class="card" style="border-left: 4px solid var(--primary);">
+            <h2 style="color:white;"><i class="fas fa-shield-alt" style="color:var(--primary);"></i> ما هو الأمن السيبراني؟</h2>
+            <p style="font-size: 1.1rem; margin-top: 10px;">
+                الأمن السيبراني هو ممارسة حماية الأنظمة، والشبكات، والبرامج من الهجمات الرقمية. تهدف هذه الهجمات السيبرانية عادةً إلى الوصول إلى المعلومات الحساسة، أو تغييرها، أو تدميرها، أو ابتزاز المال من المستخدمين.
+            </p>
+        </div>
+    </section>
+
+    <!-- قسم أنواع الهجمات -->
+    <section id="attacks">
+        <h2 class="section-title">أبرز التهديدات الرقمية</h2>
+        <div class="grid-container">
+            <div class="card">
+                <i class="fas fa-fish attack-icon"></i>
+                <h3>Phishing (التصيد)</h3>
+                <p>محاولات احتيالية لسرقة المعلومات الحساسة عن طريق انتحال صفة موثوقة في رسائل البريد الإلكتروني أو المواقع.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-bug attack-icon"></i>
+                <h3>Malware (البرمجيات الخبيثة)</h3>
+                <p>برامج ضارة مصممة لإتلاف أو تعطيل أجهزة الكمبيوتر وسرقة البيانات.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-user-secret attack-icon"></i>
+                <h3>Ransomware (برامج الفدية)</h3>
+                <p>نوع من البرمجيات الخبيثة يقوم بتشفير بيانات الضحية ويطلب دفع فدية لاستعادتها.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-network-wired attack-icon"></i>
+                <h3>DDoS (حرمان الخدمة)</h3>
+                <p>هجوم يهدف إلى إغراق الخادم بحركة مرور زائدة لجعله غير متاح للمستخدمين الشرعيين.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-database attack-icon"></i>
+                <h3>SQL Injection</h3>
+                <p>حقن أكواد ضارة في استعلامات قواعد البيانات للوصول إلى معلومات لم يُصرح بها.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-fingerprint attack-icon"></i>
+                <h3>Zero-Day Exploit</h3>
+                <p>هجوم يستغل ثغرة برمجية غير معروفة بعد للمطورين، مما يجعل التصدي لها صعباً جداً.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم النصائح -->
+    <section id="tips">
+        <h2 class="section-title">بروتوكولات الحماية</h2>
+        <div class="card">
+            <ul class="tips-list">
+                <li><i class="fas fa-check-circle"></i> استخدم جمل كلمات مرور طويلة ومعقدة (تزيد عن 12 رمزاً).</li>
+                <li><i class="fas fa-check-circle"></i> فعّل المصادقة الثنائية (2FA) على جميع حساباتك.</li>
+                <li><i class="fas fa-check-circle"></i> حدّث نظام التشغيل والبرامج باستمرار لسد الثغرات.</li>
+                <li><i class="fas fa-check-circle"></i> لا تفتح مرفقات البريد الإلكتروني من مصادر مجهولة.</li>
+                <li><i class="fas fa-check-circle"></i> استخدم شبكات VPN خاصة عند الاتصال بواي فاي عام.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- قسم الأداة التفاعلية -->
+    <section id="simulation">
+        <h2 class="section-title">محلل قوة كلمة المرور</h2>
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div class="terminal-body">
+                <p style="color: #666; margin-bottom: 10px;">root@security:~$ run_password_checker.sh</p>
+                <div class="input-group">
+                    <label for="pass">أدخل كلمة المرور للاختبار:</label><br>
+                    <input type="password" id="pass" class="terminal-input" placeholder="Type here..." oninput="analyzeStrength()">
+                </div>
+                
+                <div class="strength-meter">
+                    <div id="strength-bar" class="strength-bar"></div>
+                </div>
+                <p id="result" class="feedback-text"></p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <!-- الروابط الاجتماعية المحدثة -->
+        <div class="social-links">
+            <a href="https://t.me/xrt3x" target="_blank" class="social-link telegram" aria-label="Telegram">
+                <i class="fab fa-telegram"></i>
+            </a>
+            <a href="https://www.instagram.com/xrt3x" target="_blank" class="social-link instagram" aria-label="Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+        </div>
+
+        <p class="credit">
+            PROGRAMMED BY: <span>ALI ADNAN</span>
+        </p>
+        <p style="color: #555; font-size: 0.8rem; margin-top: 10px;">© 2023 Cyber Security Awareness. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- 1. كود تأثير الماتريكس (خلفية) ---
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const nums = '0123456789';
+        const alphabet = katakana + latin + nums;
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const rainDrops = [];
+        for( let x = 0; x < columns; x++ ) {
+            rainDrops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0F0'; // أخضر الماتريكس
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if(rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975){
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 30);
+
+        // تعديل حجم الكانفاس عند تغيير حجم النافذة
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // --- 2. كود فحص كلمة المرور المحترف ---
+        function analyzeStrength() {
+            let pass = document.getElementById("pass").value;
+            let result = document.getElementById("result");
+            let bar = document.getElementById("strength-bar");
+            
+            let score = 0;
+            let feedback = "";
+
+            if (!pass) {
+                bar.style.width = "0%";
+                bar.style.backgroundColor = "#333";
+                result.innerHTML = "";
+                return;
+            }
+
+            // قواعد التحليل
+            if (pass.length >= 8) score++;
+            if (pass.length >= 12) score++;
+            if (/[A-Z]/.test(pass)) score++; // يحتوي حرف كبير
+            if (/[a-z]/.test(pass)) score++; // يحتوي حرف صغير
+            if (/[0-9]/.test(pass)) score++; // يحتوي رقم
+            if (/[^A-Za-z0-9]/.test(pass)) score++; // يحتوي رمز خاص
+
+            // تقييم النتيجة
+            switch (score) {
+                case 0:
+                case 1:
+                case 2:
+                    bar.style.width = "30%";
+                    bar.style.backgroundColor = "var(--danger)";
+                    result.style.color = "var(--danger)";
+                    feedback = "❌ ضعيفة جداً - قابلة للاختراق في ثوانٍ";
+                    break;
+                case 3:
+                case 4:
+                    bar.style.width = "60%";
+                    bar.style.backgroundColor = "var(--warning)";
+                    result.style.color = "var(--warning)";
+                    feedback = "⚠️ متوسطة - يُنصح بإضافة رموز وأرقام";
+                    break;
+                case 5:
+                    bar.style.width = "85%";
+                    bar.style.backgroundColor = "#00d2ff";
+                    result.style.color = "#00d2ff";
+                    feedback = "✅ قوية - جيد جداً";
+                    break;
+                case 6:
+                    bar.style.width = "100%";
+                    bar.style.backgroundColor = "var(--primary)";
+                    result.style.color = "var(--primary)";
+                    feedback = "🛡️ قوية جداً - مستحيل الكسر";
+                    break;
+            }
+
+            result.innerHTML = `[STATUS]: ${feedback}`;
+        }
+    </script>
+</body>
+</html>
